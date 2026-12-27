@@ -54,7 +54,7 @@
 # Debian rather than Alpine: ModSecurity's dependency set — yajl, lmdb, libxml2,
 # curl — is better served by glibc.
 
-ARG NGINX_VERSION=1.30.7
+ARG NGINX_VERSION=1.30.9
 ARG DEBIAN_RELEASE=trixie
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -62,10 +62,10 @@ ARG DEBIAN_RELEASE=trixie
 # ─────────────────────────────────────────────────────────────────────────────
 FROM debian:${DEBIAN_RELEASE}-slim AS modsecurity
 
-ARG MODSECURITY_VERSION=v3.0.17
+ARG MODSECURITY_VERSION=v3.0.19
 # The commit that tag points at (git ls-remote, 2026-11-23). A tag can be moved; the build refuses a checkout
 # that is not this commit. Bump it with the version.
-ARG MODSECURITY_COMMIT=1925753989ccce977cdaae417b55c9726c7cf02c
+ARG MODSECURITY_COMMIT=3e7c72a5da28805b9b39b1f08da86eebe4b48aa1
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         autoconf automake build-essential ca-certificates git libtool pkg-config \
@@ -99,8 +99,8 @@ FROM debian:${DEBIAN_RELEASE}-slim AS modules
 ARG NGINX_VERSION
 # SHA-256 of nginx-${NGINX_VERSION}.tar.gz, taken after `gpg --verify` of its .asc against nginx.org/keys
 # (good signature, release key D6786CE303D9A9022998DC6CC8464D549AF75C0A, 2026-11-23). Bump with the version.
-ARG NGINX_SHA256=2565b5c837050e958f70fb0f73c48e2bca4542ad349fd356f46fb0c72610bc6e
-ARG MODSECURITY_NGINX_VERSION=v1.0.4
+ARG NGINX_SHA256=ac9d2bdee6da1f98e12eedf25775048dab2ca2253a4979f54f0402eaaf414039
+ARG MODSECURITY_NGINX_VERSION=v1.0.6
 ARG HEADERS_MORE_VERSION=v0.40
 ARG GEOIP2_VERSION=3.4
 ARG VTS_VERSION=v0.2.7
@@ -108,17 +108,17 @@ ARG ZSTD_MODULE_VERSION=0.1.1
 # Widely-deployed community modules. Each is pinned, each is optional at
 # runtime, and each earns its place by being something nginx cannot do alone.
 ARG FANCYINDEX_VERSION=v0.6.0
-ARG CACHE_PURGE_VERSION=3.0.3
+ARG CACHE_PURGE_VERSION=4.0.4
 ARG UPLOAD_PROGRESS_VERSION=v0.9.4
 # The commit each module tag above points at (git ls-remote, 2026-11-23), as "<folder> <commit>". A tag can be
 # moved; the build refuses a checkout that is not the pinned commit. Bump a line with its version.
-ARG MODULE_COMMITS="ModSecurity-nginx 3f4b57df10ce43b1f1c722141f7621dc64838be8 \
+ARG MODULE_COMMITS="ModSecurity-nginx a09a58221eff802d6afd61665fa248cc20a74152 \
 headers-more-nginx-module 0bf283ff92017acd616814b0e5153e0ccf93e2c9 \
 ngx_http_geoip2_module cbaa35461c62a99d2577e6bae3273492502d8769 \
 nginx-module-vts 38b8612527ecb003ea15cefe934f302cf1a7c27e \
 zstd-nginx-module 6be764e2bed04f889af824eff2d4dd737ebdab5a \
 ngx-fancyindex 70311f239ec1e88ff79c669d126d08532ddb8554 \
-ngx_cache_purge c8d93dea1e22331306f1e8315b7e7bed5b044ead \
+ngx_cache_purge e4b4e09724946e267e124ff3bdb55f19238f3867 \
 nginx-upload-progress-module 463d60b5024d3870280d3a63b1568a2676e24a8c"
 # ngx_brotli publishes no releases, so this is a commit. Pinned rather than
 # tracking master: an unpinned dependency in a WAF-bearing gateway is a change
@@ -302,9 +302,9 @@ RUN ./configure \
 FROM nginx:${NGINX_VERSION}-${DEBIAN_RELEASE}
 
 ARG NGINX_VERSION
-ARG CRS_VERSION=v4.30.0
+ARG CRS_VERSION=v4.32.0
 # SHA-256 of the tag archive from GitHub (2026-11-23). Bump with the version.
-ARG CRS_SHA256=a4bb3688ef6205b64471a9ccbf0d7b024eb8edf39b97c6f6c0006e7a948f8550
+ARG CRS_SHA256=6cb21128c6e8099f701711bea446ebd2ecb0a3e8e8685339ef08252fb76df3ad
 
 LABEL org.opencontainers.image.title="nginx" \
       org.opencontainers.image.description="nginx with ModSecurity 3, Brotli, headers-more and GeoIP2 as dynamic modules" \
